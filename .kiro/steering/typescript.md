@@ -5,7 +5,7 @@ fileMatchPattern: ["**/*.ts", "**/*.tsx", "**/tsconfig.*.json"]
 
 # TypeScript Conventions
 
-Applies to frontend code under `src/` (the only TypeScript scope; `server.js` stays plain ESM JavaScript).
+Applies to all TypeScript in the repo: frontend code under `src/` and the Express backend (`server.ts`). Each scope has its own tsconfig (`tsconfig.app.json` for `src/`, `tsconfig.server.json` for `server.ts`).
 
 ## Compile-time rules (already enforced by `tsconfig.app.json`)
 
@@ -27,7 +27,7 @@ Applies to frontend code under `src/` (the only TypeScript scope; `server.js` st
 ## Style
 - Infer types where the compiler can; annotate function boundaries (parameters and return types) and exported APIs. Don't restate what initialization already proves.
 - Never use `any`. For untrusted input (API responses, parsed JSON), type it as `unknown` and narrow, or validate against an explicit interface before use.
-- Model event data with explicit exported interfaces in dedicated files (e.g. `src/types.ts` or colocated with the feature), so the backend contract is visible and reusable.
+- Model event data with explicit exported interfaces so the backend contract is visible and reusable (`server.ts` exports the server-side shape; mirror it in `src/types.ts` for the frontend).
 - Prefer discriminated unions over optional-field soup for variant data (e.g. event status, category).
 - Prefer `type` aliases for unions/aliases and `interface` for object shapes that API consumers may extend.
 - Prefer `value satisfies Type` (TS 4.9+, available here) over `value as Type` when you need to check an object literal against a type while keeping its narrower inferred type.
@@ -36,4 +36,4 @@ Applies to frontend code under `src/` (the only TypeScript scope; `server.js` st
 - Errors from `catch` are `unknown` under strict mode; narrow before reading properties.
 
 ## Verification
-- `npm run build` runs `tsc -b` and is the type-check gate; run it (and `npm run lint`) before considering frontend work done.
+- `npm run build` runs `tsc -b` (app, node, and server configs) and is the type-check gate; run it (and `npm run lint`) before considering frontend or backend work done.
